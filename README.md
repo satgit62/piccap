@@ -4,9 +4,7 @@
 ## What's this?
 
 ### PicCap?    
-PicCap is an frontend app, which you can install on your TV, to make TV content capturing as easy as possible. It ships and controls the seperated [hyperion-webos](https://github.com/webosbrew/hyperion-webos) background native service, which uses capture interfaces on your TV based on reverse engineering, proccesses the output and sends as result a low quality image to a receiver like Hyperion's flatbuffer server.  
-On newer TVs there is no official way for capturing DRM-protected content like from Netflix or Amazon. This restriction doesn't take place for content comming from an HDMI input.  
-So currently as a workaround you can play your media using your PC, FireTV-Stick or Chromecast and still enjoy your LEDs.
+On newer TVs (webOS 10+ / webOS 23–25+), standard video capture cannot access raw video frame buffers in certain streaming apps. On supported models, PicCap includes an automatic **Histogram Fallback** (`libhistogram`) that seamlessly switches to coarse 16-zone hardware color histogram sampling when raw video buffers are unavailable and returns to normal UI/video capture afterward.
 
 ### Hyperion?  
 [hyperion.ng](https://github.com/hyperion-project/hyperion.ng) basicly is a server service, which transforms incomming image data to an LED output. The idea is to have an ambilight like it's known from Philipps TVs.
@@ -52,7 +50,15 @@ Wait a few secounds to let the service elevate root permissions through Homebrew
 We use different libraries to capture TVs content. These are used by hyperion-webos and described [here](https://github.com/webosbrew/hyperion-webos/tree/main#backends).  
 
 ### Advanced settings
-Some TV models are comptabile with a specific backend, but require a slightly different routine to work reliably. You can find an explaination for  these so called quirks [here](https://github.com/webosbrew/hyperion-webos/tree/main#quirks).
+Some TV models are compatible with a specific backend, but require a slightly different routine to work reliably. You can find an explanation for these so-called quirks [here](https://github.com).
+
+#### Histogram Fallback (webOS 10+)
+On supported LG TVs (e.g., OLED C2 on webOS 25, C3, B4, C4, G4, and QNED models running webOS 10+ / webOS 23–25+), enabling **Automatic histogram fallback** allows PicCap to provide ambient lighting even when raw video buffers are unavailable:
+
+- **Automatic Handover & Return:** Automatically switches from `libvtcapture` to `libhistogram` when protected playback starts, and restores normal UI (`libhalgal`) and video (`libvtcapture`) capture when exiting back to Home or unprotected sources.
+- **TV Histogram Zone Profile:** Choose the zone layout matching your TV (`Default / LG G4`, `LG OLED C2 (webOS 25) / C3 / C4`, `LG OLED B-Series`, or `All-Zone Average`).
+- **Histogram Spatial Geometry:** Choose between `Region Rectangles (4-Sided)` and `Perimeter (Rim)` projection.
+- **One-Click Log Export (`Save to /tmp`):** In the **Logs** tab, click **Setup logging** (once after reboot), reproduce an issue, and press **Save to /tmp** to export TV/webOS device info along with the last 500 `hyperion-webos` log lines to `/tmp/piccap.log`.
 
 ## Development
 ### Dependencies
@@ -101,7 +107,9 @@ npm run-script package
 
 ## Other
 
-### Known issues  
+### Known issues
+
+**Leave Quirks disabled unless specifically required for your TV model:** Enabling unnecessary quirks in *Advanced settings* (such as `QUIRK_DILE_VT_DUMP_LOCATION_2` on webOS 3.x/4.x `libdile_vt` TVs) can cause bright green LEDs in app menus when no video stream is active, as well as resolution mismatches (`960x540` vs. UI resolution) that trigger repeated LUT reloads and frame drops.  
 **Expect bugs - This app is still in early development**  
 Attention! New AI options have been added to newer LG models.
 Since the 'AI Picture Pro', 'AI Brightness', 'AI Genre Selection', 'AI Image Game Optimizer' and 'AI Game Sound' options use the same recording process as Hyperion WebOS, dropouts may occur during recording. Consequently, a live preview in HyperHDR is temporarily unavailable, and the LEDs also switch off briefly.
@@ -113,17 +121,24 @@ Please see [hyperion-webos#known-issues](https://github.com/webosbrew/hyperion-w
 Version tracker is available in [hyperion-webos#16](https://github.com/webosbrew/hyperion-webos/issues/16). 
 
 ### Credits
+
+Originally created and developed by [@TBSniller](https://github.com).
 This project would never ever exist without help from [@Mariotaku](https://github.com/mariotaku) and [@Informatic](https://github.com/Informatic).
 Both programmed important things at the beginning of this whole ambilight project. [@tuxuser](https://github.com/tuxuser) also made some important changes in the mid of this project.  
-Share them some love if you can, they taught and showed me alot!  
+Share them some love if you can, they taught and showed me alot!
+
+Special thanks also to [@matze19999](https://github.com) for pioneering LG's `vtCapture_*Histogram` approach for ambient lighting on webOS, which inspired the `libhistogram` fallback backend.
+
+Special thanks to **jb68** for extensive testing, detailed logs, and feedback on LG OLED C2 (webOS 25) during the development of the histogram fallback.
+
 
 You should also check out the other contributors. Some nice enhancements wouldn't be there without them :)  
   
 Check out [OpenLGs-Discord](https://discord.gg/9sqAgHVRhP) server, if you have some questions. You will find a very helpful community. <3  
 
 ### Screenshots
-![Main](https://user-images.githubusercontent.com/51515147/192116360-efd6483a-8dc7-4b61-af27-d428f90740a3.jpg)  
-![Settings](https://user-images.githubusercontent.com/51515147/192116365-1f9a7590-7a88-4bfd-924f-3b8bf9ae47b6.jpg)  
-![Advanced settings](https://user-images.githubusercontent.com/51515147/192116371-21387541-7c56-4866-b7fd-23246a9a4d2e.jpg)  
-![Logs](https://user-images.githubusercontent.com/51515147/192116386-df4e5e3c-7260-451e-8685-69a69a3abc0b.jpg)  
-![About](https://user-images.githubusercontent.com/51515147/192116388-6dce877d-41be-41b1-922e-630783fbca7c.jpg)  
+![Main](docs/assets/piccap_main.png)
+![Settings](docs/assets/piccap_settings.png)
+![Advanced settings](docs/assets/piccap_settings_adv.png)
+![Logs](docs/assets/piccap_logs.png)
+![About](docs/assets/piccap_about.png)

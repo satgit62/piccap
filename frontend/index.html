@@ -89,6 +89,7 @@
             <li>
               <p>Resolution</p>
                 <select name="resolution" id="selectSettingsResolution" onchange="resolutionChanged(this)">
+                  <option value="384x216">384x216</option>
                   <option value="320x180">320x180</option>
                   <option value="256x144">256x144</option>
                   <option value="192x108">192x108</option>
@@ -121,6 +122,7 @@
                 <option value="auto">Automatic detection</option>
                 <option value="libdile_vt">libdile_vt (WebOS 3.x+)</option>
                 <option value="libvtcapture">libvtcapture (WebOS 5.x+)</option>
+                <option value="libhistogram">libhistogram (Histogram)</option>
                 <option value="disabled">disabled</option>
               </select>
             </li>
@@ -196,6 +198,37 @@
              </li>
            </ul><br/>
          </div>
+         <ul>
+           <li><p>_______________________________________________</p></li>
+         </ul><br/><br/>
+         <div class="histogramFallbackCheckbox checklabel blueMode">
+           <ul>
+             <li>
+               <label><b>Histogram Fallback (webOS 10+):</b></label>
+             </li>
+             <li>
+               <div class="checkboxes blueMode">
+                 <label for="checkSettingsHistogramFallback">Automatic histogram fallback<input type="checkbox" id="checkSettingsHistogramFallback"/></label>
+               </div>
+             </li>
+             <li>
+               <p>TV Histogram Zone Profile</p>
+               <select name="selectSettingsHistogramProfile" id="selectSettingsHistogramProfile">
+                 <option value="default">Default / LG G4</option>
+                 <option value="c2">LG OLED C2 (webOS 25) / C3 / C4</option>
+                 <option value="b-series">LG OLED B-Series</option>
+                 <option value="average">All-Zone Average</option>
+               </select>
+             </li>
+             <li>
+               <p>Histogram Spatial Geometry</p>
+               <select name="selectSettingsHistogramGeometry" id="selectSettingsHistogramGeometry">
+                 <option value="rectangles">Region Rectangles (4-Sided)</option>
+                 <option value="rim">Perimeter (Rim)</option>
+               </select>
+             </li>
+           </ul><br/>
+         </div>
        </div>
         <div class="btns blueMode">
           <button onclick="serviceSaveSettings()" id="btnSettingsSave">Save</button>
@@ -215,6 +248,7 @@
             <button id="btnLogSwitchHyperion" onclick="switchLog('hyperion')">Hyperion-WebOS</button>
             <button id="btnLogStartStop" onclick="startStopLogging()">Setup logging</button>
             <button id="btnLogReload" onclick="reloadHyperionLog()">Load last 200</button>
+            <button id="btnLogSaveTmp" onclick="saveLogToTmp()">Save to /tmp</button>
             <button id="btnKillHyperion" onclick="restartHyperion()">Full service restart</button>
           </div>
         </div>
@@ -235,7 +269,7 @@
         <div class="aboutItems blueMode">
           <ul>
             <li>
-              <p>PicCap is the frontend app, which you have installed on your TV and you can see here, to make things as easy as possible. It ships and controls the seperated hyperion-webos background service, which controls the capture interfaces on your TV based on reverse engineering, proccesses the output and sends the resulting low quality image data to a receiver like Hyperion's flatbuffer server.<br/>On newer TVs there is no official way for capturing DRM-protected content like Netflix or Amazon. This restriction doesn't take place for content comming from an HDMI input.<br/>So currently as a workaround you can play your media using your PC, FireTV-Stick or Chromecast and still enjoy your LEDs.<br/><u>This app requires to be run as root and tries to do this at the first start using the Homebrew Channel.</u></p>
+              <p>PicCap is the frontend app, which you have installed on your TV and you can see here, to make things as easy as possible. It ships and controls the seperated hyperion-webos background service, which controls the capture interfaces on your TV based on reverse engineering, proccesses the output and sends the resulting low quality image data to a receiver like Hyperion's flatbuffer server.<br/>On newer TVs (webOS 10+ / webOS 23&ndash;25+), standard video capture may not have access to raw video frame buffers in certain streaming apps.<br/>With the automatic <b>Histogram Fallback</b> enabled in Settings, PicCap seamlessly switches to 16-zone color histogram sampling when raw video frames are unavailable and returns to normal UI/video capture afterward.<br/><u>This app requires to be run as root and tries to do this at the first start using the Homebrew Channel.</u></p>
             </li>
           </ul>
           <ul>

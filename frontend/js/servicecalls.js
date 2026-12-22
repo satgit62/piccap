@@ -221,6 +221,9 @@ function getSettings() {
           document.getElementById('checkSettingsNoHDR').checked = result.nohdr;
           document.getElementById('checkSettingsNoPowerstate').checked = result.nopowerstate;
           document.getElementById('checkSettingsNV12').checked = result.nv12;
+          document.getElementById('checkSettingsHistogramFallback').checked = result.histogramFallback !== false;
+          document.getElementById('selectSettingsHistogramProfile').value = result.histogramProfile || 'default';
+          document.getElementById('selectSettingsHistogramGeometry').value = result.histogramGeometry || 'rectangles';
 
           logIt('Loading settings done!');
           document.getElementById('txtInfoState').innerHTML = 'Settings loaded';
@@ -291,6 +294,9 @@ window.serviceResetSettings = () => {
     vsync: true,
     autostart: false,
     nv12: false,
+    histogramFallback: true,
+    histogramProfile: 'default',
+    histogramGeometry: 'rectangles',
   };
   logIt(config);
 
@@ -382,12 +388,44 @@ window.serviceSaveSettings = () => {
     nohdr: document.getElementById('checkSettingsNoHDR').checked,
     nopowerstate: document.getElementById('checkSettingsNoPowerstate').checked,
     nv12: document.getElementById('checkSettingsNV12').checked,
+    histogramFallback: document.getElementById('checkSettingsHistogramFallback').checked,
+    histogramProfile: document.getElementById('selectSettingsHistogramProfile').value,
+    histogramGeometry: document.getElementById('selectSettingsHistogramGeometry').value,
   };
 
   logIt(`Config: ${JSON.stringify(config)}`);
 
   document.getElementById('txtInfoState').innerHTML = 'Sending settings..';
   saveSettings(config);
+};
+
+window.saveLogToTmp = () => {
+  logIt('Saving hyperion-webos logs to /tmp/piccap.log...');
+  document.getElementById('txtInfoState').innerHTML = 'Saving log to /tmp/piccap.log...';
+  /* eslint-disable no-undef */
+  webOS.service.request(
+    'luna://org.webosbrew.hbchannel.service',
+    {
+      method: 'exec',
+      parameters: {
+        command: '{ grep -h -E "(hardware_id|core_os_release|product_id|webos_release|board_type)" /var/run/nyx/* 2>/dev/null; echo "---"; grep hyperion-webos /var/log/messages | tail -n500; } > /tmp/piccap.log && chmod 644 /tmp/piccap.log',
+      },
+      onSuccess(result) {
+        onHBExec(result);
+        if (result.returnValue === true) {
+          document.getElementById('txtInfoState').innerHTML = 'Saved to /tmp/piccap.log!';
+          logIt('Successfully saved logs to /tmp/piccap.log');
+        } else {
+          document.getElementById('txtInfoState').innerHTML = 'Failed to save log!';
+        }
+      },
+      onFailure(result) {
+        onHBExec(result);
+        document.getElementById('txtInfoState').innerHTML = 'Failed to save log!';
+      },
+    },
+  );
+  /* eslint-enable no-undef */
 };
 
 window.reloadHyperionLog = () => {
