@@ -1,6 +1,6 @@
 {
   "id": "org.webosbrew.piccap",
-  "version": "0.9.46",
+  "version": "0.9.47",
   "vendor": "Homebrew",
   "type": "web",
   "main": "index.html",
